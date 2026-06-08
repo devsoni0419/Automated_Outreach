@@ -1,112 +1,416 @@
-# 🎤 Vocallabs Outreach Pipeline
+# 🎤 Vocallabs Automated Outreach Pipeline
 
-An automated, intelligent end-to-end outreach pipeline designed to find lookalike companies, discover key decision-makers, resolve and verify business emails, write hyper-personalized cold outreach messages, and coordinate safe human-in-the-loop sending.
+A fully automated end-to-end cold outreach system built for the Vocallabs Software Engineering assignment.
 
-This project comes equipped with both a **Command Line Interface (CLI)** and a sleek, real-time **Flask Web Application** dashboard.
+The pipeline accepts a single company domain as input and automatically:
 
----
+1. Discovers similar companies
+2. Finds decision-makers
+3. Resolves work email addresses
+4. Generates personalized outreach emails
+5. Provides a safety checkpoint
+6. Sends approved emails
 
-## 🛠️ Pipeline Architecture
-
-The pipeline executes in five sequential stages, designed for maximum resilience with automated fallbacks:
-
-```mermaid
-graph TD
-    A[Seed Domain] --> B[Stage 1: Lookalike Finder]
-    B -->|Groq / Gemini| C[Stage 2: Decision Maker Search]
-    C -->|Serper.dev LinkedIn Search| D[Stage 3: Email Resolver]
-    D -->|Prospeo API / SMTP Handshake| E[Stage 4: Personalized Copywriter]
-    E -->|Groq / Gemini| F[Stage 5: Safety Checkpoint]
-    F -->|Review, Edit & Approve| G[Email Dispatch]
-    G -->|Brevo / SMTP| H[Execution Logs]
-```
-
-### 🔹 Stage 1: Lookalike Company Finder (`stage1.py`)
-Finds 10 direct competitors or highly similar companies to your seed domain using LLMs. It attempts to use **Groq** (`llama-3.3-70b-versatile`) first and falls back to **Gemini** (`gemini-2.5-flash`) if Groq fails or is not configured.
-
-### 🔹 Stage 2: Decision-Maker Discovery (`stage2.py`)
-Uses the **Serper.dev Google Search API** with a LinkedIn dork to find C-suite, VP, Founder, or Director-level profiles associated with the lookalike companies. It extracts names, titles, LinkedIn profile URLs, and snippet context.
-
-### 🔹 Stage 3: Email Resolver & Validator (`stage3.py`)
-Resolves the work email address for each decision-maker. It prioritizes the **Prospeo API** for verified address resolution, and falls back to generating standard business email patterns which are verified using an **SMTP MX record handshake** (pinging the target mail server on Port 25).
-
-### 🔹 Stage 4: Personalized Outreach copywriting (`stage4.py`)
-Writes customized, short, and high-converting cold outreach copies referencing the prospect's background, title, and role at their company. It pitches **Vocallabs'** core services (bespoke AI Agents and custom automation). Queries Groq first and falls back to Gemini.
-
-### 🔹 Stage 5: Safety Checkpoint & Dispatch (`stage4.py` / `server.py` / `main.py`)
-A crucial human-in-the-loop verification step. It presents the generated subject, body, and resolved email to the user. You can:
-*   **Approve & Send** the email instantly.
-*   **Edit** the email subject or body directly before dispatching.
-*   **Skip** the prospect.
-*   **Send Emails via Brevo** (Transactional REST API) or fall back to standard **SMTP** configuration (e.g. Google App Passwords).
+The implementation uses alternative tools where permitted while preserving the same workflow required by the assignment.
 
 ---
 
-## 📂 Project Structure
+# Pipeline Overview
 
-```
-Automated_Outreach/
-├── .env                  # Local secret tokens and custom configurations
-├── requirements.txt      # Python dependencies
-├── main.py               # Core pipeline script & CLI interactive runner
-├── server.py             # Flask Web Server exposing API endpoints
-├── stage1.py             # Lookalike company search (Gemini/Groq fallback)
-├── stage2.py             # Decision maker scraper (Serper.dev Google search)
-├── stage3.py             # Email resolver (Prospeo/SMTP MX handshakes)
-├── stage4.py             # Copywriting generator & email dispatch (Brevo/SMTP)
-├── static/
-│   ├── app.js            # Frontend reactive Javascript (dashboard controls)
-│   └── style.css         # Modern design layout styles
-└── templates/
-    └── index.html        # Interactive Flask dashboard page
+```text
+Seed Domain
+    │
+    ▼
+Stage 1: Lookalike Company Discovery
+    │
+    ▼
+Stage 2: Decision-Maker Discovery
+    │
+    ▼
+Stage 3: Email Resolution
+    │
+    ▼
+Stage 4: Personalized Email Generation
+    │
+    ▼
+Stage 5: Human Review Checkpoint
+    │
+    ▼
+Email Dispatch
 ```
 
 ---
 
-## ⚡ Setup & Installation
+# Stage 1 – Lookalike Company Discovery
 
-### 1. Install Dependencies
-Make sure you have Python 3.9+ installed, then install the required libraries:
+File: `stage1.py`
+
+Input:
+
+* Seed company domain
+
+Process:
+
+* Uses Groq (Llama 3.3 70B) as the primary model
+* Falls back to Gemini 2.5 Flash if Groq is unavailable
+* Generates a list of competitor or similar company domains
+
+Output:
+
+* List of company domains
+
+Example:
+
+```text
+Input:
+stripe.com
+
+Output:
+adyen.com
+checkout.com
+paypal.com
+squareup.com
+worldpay.com
+```
+
+Features:
+
+* Retry logic
+* Automatic fallback between providers
+* Domain normalization
+
+---
+
+# Stage 2 – Decision-Maker Discovery
+
+File: `stage2.py`
+
+Input:
+
+* Company domain
+
+Process:
+
+* Uses Serper.dev Google Search API
+* Performs LinkedIn-focused searches
+* Extracts executive-level contacts
+
+Target roles:
+
+* Founder
+* CEO
+* VP
+* Director
+* Head Of
+* Chief Officers
+
+Output:
+
+```json
+{
+  "name": "John Doe",
+  "title": "VP Engineering",
+  "linkedin_url": "...",
+  "company_name": "Company"
+}
+```
+
+Features:
+
+* LinkedIn profile extraction
+* Duplicate filtering
+* Structured contact data
+
+---
+
+# Stage 3 – Email Resolution
+
+File: `stage3.py`
+
+Input:
+
+* LinkedIn URL
+* Contact name
+* Company domain
+
+Primary Method:
+
+* Prospeo API email enrichment
+
+Fallback Method:
+
+* Business email pattern generation
+* MX record lookup
+* SMTP handshake validation
+
+Generated patterns include:
+
+```text
+firstname.lastname@company.com
+firstname@company.com
+flastname@company.com
+firstnamelastname@company.com
+```
+
+Output:
+
+```text
+john.doe@company.com
+```
+
+Features:
+
+* Prospeo integration
+* MX record validation
+* SMTP verification attempts
+* Multiple fallback strategies
+
+---
+
+# Stage 4 – Personalized Outreach Generation
+
+File: `stage4.py`
+
+Input:
+
+* Name
+* Title
+* Company
+* Search context
+
+Process:
+
+* Uses Groq first
+* Falls back to Gemini if needed
+* Generates personalized outreach copy
+
+Output:
+
+```json
+{
+  "subject": "...",
+  "body": "..."
+}
+```
+
+Features:
+
+* Personalized messaging
+* Context-aware copy
+* JSON structured output
+* LLM fallback support
+
+---
+
+# Stage 5 – Safety Checkpoint
+
+Before sending emails, the pipeline displays:
+
+* Company
+* Contact
+* Job title
+* Resolved email
+* Generated subject
+* Generated email body
+
+User options:
+
+1. Send
+2. Edit
+3. Skip
+
+This prevents accidental outreach and provides human approval before dispatch.
+
+---
+
+# Email Delivery
+
+Supported Providers:
+
+### Brevo (Primary)
+
+Transactional Email API
+
+### SMTP (Fallback)
+
+Supports:
+
+* Gmail App Passwords
+* Custom SMTP Servers
+
+Features:
+
+* Automatic fallback
+* Delivery status tracking
+* Error handling
+
+---
+
+# Web Dashboard
+
+File: `server.py`
+
+The project includes a Flask dashboard for monitoring the pipeline.
+
+Features:
+
+* Launch campaigns
+* Real-time logs
+* Pipeline progress tracking
+* Lead review interface
+* Email approval workflow
+* Campaign statistics
+* Run history
+
+Run:
+
+```bash
+python server.py
+```
+
+Open:
+
+```text
+http://localhost:5000
+```
+
+---
+
+# Command Line Version
+
+Run:
+
+```bash
+python main.py stripe.com
+```
+
+Or:
+
+```bash
+python main.py
+```
+
+Then enter a domain when prompted.
+
+---
+
+# Tech Stack
+
+Backend:
+
+* Python
+* Flask
+
+AI:
+
+* Groq (Llama 3.3 70B)
+* Gemini 2.5 Flash
+
+Search:
+
+* Serper.dev
+
+Email Resolution:
+
+* Prospeo
+* MX Lookup
+* SMTP Validation
+
+Email Delivery:
+
+* Brevo
+* SMTP
+
+Libraries:
+
+* requests
+* google-genai
+* dnspython
+* flask
+* flask-cors
+* python-dotenv
+* colorama
+
+---
+
+# Installation
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables
+Required environment variables:
 
-Here are the variables you can configure inside `.env`:
-*   `GEMINI_API_KEY`: API key for Gemini models (`gemini-2.5-flash`).
-*   `SERPER_API_KEY`: Google Search API key from Serper.dev.
-*   `PROSPEO_API_KEY`: Email finder API key. Falls back to SMTP MX handshake validation if left blank.
-*   `GROQ_API_KEY`: API key for Groq Cloud. Used to run `llama-3.3-70b-versatile`. Falls back to Gemini if left blank.
-*   `BREVO_API_KEY` & `BREVO_SENDER_EMAIL` : Configuration for sending emails via Brevo API.
-*   `SMTP_HOST` & `SMTP_USER` & `SMTP_PASSWORD` : Fallback standard SMTP credentials (e.g., Gmail App Passwords) for sending emails.
+```env
+SERPER_API_KEY=
+
+PROSPEO_API_KEY=
+
+GROQ_API_KEY=
+GEMINI_API_KEY=
+
+BREVO_API_KEY=
+BREVO_SENDER_EMAIL=
+
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_HOST=
+SMTP_PORT=
+```
+
+At least one LLM provider and one email sending method must be configured.
 
 ---
 
-## 🚀 Running the Pipeline
+# Reliability Features
 
-### Option A: Interactive Flask Web Dashboard (Recommended)
-Launch the Flask server to view, manage, and run the pipeline through a clean browser dashboard:
-```bash
-python server.py
-```
-1. Open your browser and navigate to **`http://localhost:5000`**.
-2. Enter a **Seed Domain** (e.g. `stripe.com`).
-3. Monitor progress stage-by-stage with real-time logs.
-4. Review the generated copy in the **Safety Checkpoint**, modify any subject/body directly on the screen, and click **Approve & Send**!
-
-### Option B: Command Line Interface (CLI)
-Run the pipeline entirely in the terminal:
-```bash
-python main.py stripe.com
-```
-Follow the interactive prompts to bulk-send, skip, or edit generated emails directly inside the terminal screen.
+* Modular stage-based architecture
+* Retry mechanisms
+* LLM fallback support
+* Email resolution fallback support
+* SMTP fallback delivery
+* Error isolation between stages
+* Human approval checkpoint
+* Persistent run logging
 
 ---
 
-## 📊 Logging & Persistence
+# Assignment Compliance
 
-All pipeline runs, generated prospects, personalization copies, and sending statuses are logged and stored inside `outreach_run_log.json` at the root of the project. 
+Requirements Achieved:
 
-The web dashboard parses this file automatically and displays your past outreach campaigns under the **"Outreach Run History"** section at the bottom of the dashboard page.
-#
+✅ Single domain input
+
+✅ Automated multi-stage workflow
+
+✅ No manual handoff between stages
+
+✅ Decision-maker discovery
+
+✅ Email resolution
+
+✅ Personalized outreach generation
+
+✅ Email dispatch
+
+✅ Safety checkpoint before sending
+
+✅ End-to-end CLI execution
+
+Bonus:
+
+✅ Flask web dashboard
+
+✅ Real-time monitoring
+
+✅ Provider fallback mechanisms
+
+✅ Persistent campaign logs
+
+---
+
+# Notes
+
+The original assignment suggested Ocean.io, Prospeo, Eazyreach, and Brevo.
+
+This implementation uses equivalent functionality through Groq, Gemini, Serper.dev, Prospeo, SMTP-based validation, and Brevo while preserving the same end-to-end outreach workflow.
