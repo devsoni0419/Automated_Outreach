@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocallabs Outreach Pipeline - Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-microphone-lines logo-icon"></i>
+                <span class="logo-text">Vocal<span>labs</span></span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" id="nav-dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            </nav>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top bar -->
+            <header class="topbar">
+                <div class="topbar-title">
+                    <h1>Automated Outreach Engine</h1>
+                    <p class="subtitle">AI-driven lead generation & personalized email pipeline</p>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section class="tab-content active" id="tab-dashboard">
+                <!-- Input Block -->
+                <div class="glass-card input-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-rocket"></i> Launch New Campaign</h2>
+                        <p class="card-subtitle">Input a single seed domain to automatically expand, identify decision-makers, resolve work emails, and draft custom copies.</p>
+                    </div>
+                    
+                    <form id="pipeline-form" class="launch-form" style="flex-wrap: wrap; gap: 1rem;">
+                        <div class="input-group" style="width: 100%; flex: 1; min-width: 300px;">
+                            <i class="fa-solid fa-globe input-icon"></i>
+                            <input type="text" id="seed_domain" placeholder="Enter seed domain (e.g. stripe.com)" required>
+                        </div>
+                        <div style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
+                            <label class="auto-send-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.95rem; color: var(--color-text-muted); font-weight: 500;">
+                                <input type="checkbox" id="auto_send" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--color-primary);">
+                                <span>Auto-Send Emails (Skip Safety Checkpoint Review)</span>
+                            </label>
+                            <div style="display: flex; gap: 1rem;">
+                                <button type="submit" id="btn-start" class="btn btn-primary">
+                                    <span class="btn-text">Run Pipeline</span>
+                                    <i class="fa-solid fa-circle-notch fa-spin btn-spinner"></i>
+                                </button>
+                                <button type="button" id="btn-reset" class="btn btn-secondary" style="display: none;">
+                                    Reset Pipeline
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <div id="error-banner" class="alert alert-danger" style="display: none;">
+                        <i class="fa-solid fa-circle-exclamation alert-icon"></i>
+                        <span id="error-message-text">Error starting pipeline.</span>
+                    </div>
+                </div>
+
+                <!-- Pipeline Stages Visualization -->
+                <div class="glass-card pipeline-card" id="pipeline-visualization-card" style="display: none;">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-diagram-project"></i> Pipeline Flow</h2>
+                        <span class="pipeline-status-badge badge-idle" id="pipeline-status-lbl">Idle</span>
+                    </div>
+                    
+                    <!-- Stages flow mapping -->
+                    <div class="pipeline-flow">
+                        <!-- Stage 1 -->
+                        <div class="flow-step" id="step-1">
+                            <div class="step-icon-wrapper">
+                                <div class="step-num">1</div>
+                                <i class="fa-solid fa-check step-check"></i>
+                                <i class="fa-solid fa-circle-notch fa-spin step-spinner"></i>
+                            </div>
+                            <div class="step-details">
+                                <h3>Find Lookalikes</h3>
+                                <p>Gemini expansion</p>
+                                <span class="step-status">Pending</span>
+                            </div>
+                        </div>
+
+                        <div class="flow-connector" id="connector-1"></div>
+
+                        <!-- Stage 2 -->
+                        <div class="flow-step" id="step-2">
+                            <div class="step-icon-wrapper">
+                                <div class="step-num">2</div>
+                                <i class="fa-solid fa-check step-check"></i>
+                                <i class="fa-solid fa-circle-notch fa-spin step-spinner"></i>
+                            </div>
+                            <div class="step-details">
+                                <h3>Decision Makers</h3>
+                                <p>Serper LinkedIn search</p>
+                                <span class="step-status">Pending</span>
+                            </div>
+                        </div>
+
+                        <div class="flow-connector" id="connector-2"></div>
+
+                        <!-- Stage 3 -->
+                        <div class="flow-step" id="step-3">
+                            <div class="step-icon-wrapper">
+                                <div class="step-num">3</div>
+                                <i class="fa-solid fa-check step-check"></i>
+                                <i class="fa-solid fa-circle-notch fa-spin step-spinner"></i>
+                            </div>
+                            <div class="step-details">
+                                <h3>Resolve Email</h3>
+                                <p>MX/SMTP handshake</p>
+                                <span class="step-status">Pending</span>
+                            </div>
+                        </div>
+
+                        <div class="flow-connector" id="connector-3"></div>
+
+                        <!-- Stage 4 -->
+                        <div class="flow-step" id="step-4">
+                            <div class="step-icon-wrapper">
+                                <div class="step-num">4</div>
+                                <i class="fa-solid fa-check step-check"></i>
+                                <i class="fa-solid fa-circle-notch fa-spin step-spinner"></i>
+                            </div>
+                            <div class="step-details">
+                                <h3>Personalize Copy</h3>
+                                <p>Gemini content generation</p>
+                                <span class="step-status">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Results Panel -->
+                <div class="data-panels-container" id="data-panels">
+                    <!-- Left Column: Lookalikes and Prospects list -->
+                    <div class="panels-col flex-1">
+                        <!-- Placeholder Card (shown when idle) -->
+                        <div class="glass-card info-subcard" id="card-metrics-placeholder">
+                            <div class="card-header small">
+                                <h3><i class="fa-solid fa-chart-pie"></i> Campaign Overview</h3>
+                            </div>
+                            <div class="placeholder-metrics-content">
+                                <p style="color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 1rem;" id="metrics-desc-text">
+                                    Live metrics and statistics of your outreach campaign.
+                                </p>
+                                <div class="metric-mini-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                                    <div class="metric-mini-card" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 8px; text-align: center;">
+                                        <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--color-text-muted);">Lookalikes</div>
+                                        <div style="font-size: 1.25rem; font-weight: 700; color: var(--color-primary); margin-top: 0.25rem;" id="placeholder-lookalikes-count">0</div>
+                                    </div>
+                                    <div class="metric-mini-card" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 8px; text-align: center;">
+                                        <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--color-text-muted);">Prospects</div>
+                                        <div style="font-size: 1.25rem; font-weight: 700; color: var(--color-secondary); margin-top: 0.25rem;" id="placeholder-prospects-count">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lookalikes -->
+                        <div class="glass-card info-subcard" id="card-lookalikes" style="display: none;">
+                            <div class="card-header small">
+                                <h3><i class="fa-solid fa-building"></i> Lookalike Companies Found</h3>
+                            </div>
+                            <ul class="lookalike-list" id="lookalike-list-ul">
+                                <!-- Dynamically populated -->
+                            </ul>
+                        </div>
+                        
+                        <!-- Prospects -->
+                        <div class="glass-card info-subcard" id="card-prospects" style="display: none;">
+                            <div class="card-header small">
+                                <h3><i class="fa-solid fa-users"></i> Decision-Makers Identified</h3>
+                            </div>
+                            <div class="prospects-list" id="prospects-list-div">
+                                <!-- Dynamically populated -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Live Logs Terminal -->
+                    <div class="panels-col flex-2">
+                        <div class="glass-card logs-card">
+                            <div class="card-header small">
+                                <h3><i class="fa-solid fa-terminal"></i> Pipeline Console Output</h3>
+                                <button class="btn btn-text-icon" id="btn-clear-logs"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                            <div class="terminal-body" id="terminal-logs">
+                                <div class="terminal-line system-msg">Initialize output console...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safety Checkpoint & Interactive Approval -->
+                <div class="glass-card checkpoint-card" id="checkpoint-card" style="display: none;">
+                    <div class="card-header border-bottom">
+                        <div class="header-left">
+                            <h2><i class="fa-solid fa-shield-halved"></i> Safety Checkpoint</h2>
+                            <p class="card-subtitle">Review, edit, and approve personalized email drafts before sending them out.</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-success" id="btn-send-all"><i class="fa-solid fa-paper-plane"></i> Send Approved Emails</button>
+                        </div>
+                    </div>
+                    
+                    <div class="checkpoint-body">
+                        <!-- Table of leads -->
+                        <div class="table-container">
+                            <table class="leads-table" id="leads-table">
+                                <thead>
+                                    <tr>
+                                        <th width="40"><input type="checkbox" id="check-select-all" checked></th>
+                                        <th>Lead Contact</th>
+                                        <th>Role / Company</th>
+                                        <th>Email</th>
+                                        <th>Personalized Subject</th>
+                                        <th width="150" style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leads-table-tbody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Send Status Dashboard -->
+                <div class="glass-card checkpoint-card" id="sending-progress-card" style="display: none;">
+                    <div class="card-header border-bottom">
+                        <h2><i class="fa-solid fa-paper-plane"></i> Dispatching Emails</h2>
+                        <span class="pipeline-status-badge badge-running" id="sending-status-lbl">Sending</span>
+                    </div>
+                    
+                    <div class="sending-progress-body">
+                        <!-- Progress info -->
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-label">
+                                <span>Overall Progress</span>
+                                <span id="progress-percent">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dispatch-details-list" id="dispatch-details-list">
+                            <!-- Dynamic dispatch details -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+        </main>
+    </div>
+
+    <!-- Edit Lead Modal -->
+    <div class="modal-backdrop" id="edit-modal" style="display: none;">
+        <div class="modal-card glass-modal">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-pen-to-square"></i> Edit Personalized Email</h2>
+                <button class="btn-close" id="btn-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="edit-email-form" class="modal-body">
+                <input type="hidden" id="edit-lead-domain">
+                <input type="hidden" id="edit-lead-email">
+                
+                <div class="modal-info-row">
+                    <div class="info-block">
+                        <label>To</label>
+                        <span id="modal-lead-info">John Doe (john.doe@company.com)</span>
+                    </div>
+                    <div class="info-block">
+                        <label>Company</label>
+                        <span id="modal-company-info">Company Name</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-subject">Subject</label>
+                    <input type="text" id="edit-subject" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-body">Email Body</label>
+                    <textarea id="edit-body" rows="12" required></textarea>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
